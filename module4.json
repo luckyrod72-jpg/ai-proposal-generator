@@ -1,0 +1,12 @@
+{
+"title": "Quote Request and Follow-Up Automation for Juniper Ridge Mobile Detailing",
+"problem": "Quote requests come in by text, Facebook, and voicemail and I lose track of them. Half the people I quote never hear back from me because I'm out on a \"real\" job.",
+"scope": "Set up one place to track quote requests from text, Facebook, and voicemail. Build a workflow to support same-day replies and follow up on open quotes until the customer books or says no.",
+"deliverables": [
+{"milestone": "Map how requests come in, how quotes are sent, and when follow-up should stop.", "timeline": "Early week 1"},
+{"milestone": "Set up a shared tracker for requests from text, Facebook, and voicemail.", "timeline": "Late week 1"},
+{"milestone": "Configure same-day reply reminders and follow-up messages that stop when a customer books or declines.", "timeline": "Week 2"},
+{"milestone": "Test each intake channel and walk Tessa through how to manage requests and update quote statuses.", "timeline": "Week 3"}
+],
+"priceLines": [{"label": "Installation", "amount": "1234.56"}, {"label": "Monthly", "amount": "123.45"}]
+}

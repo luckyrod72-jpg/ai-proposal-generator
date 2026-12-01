@@ -1,0 +1,223 @@
+{
+  "name": "B3 - AI Proposal Generator",
+  "flow": [
+    {
+      "id": 1,
+      "module": "typeform:WatchEventsWithResponses",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Discovery form submitted"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "typeform:ListResponses",
+      "version": 2,
+      "parameters": {},
+      "mapper": {
+        "limit": "1",
+        "query": "{{1.form_response.token}}",
+        "since": "",
+        "formId": "FORM_ID_PLACEHOLDER",
+        "completed": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Fetch completed response"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "openai-gpt-3:CreateCompletion",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "model": "gpt-6.2-sol",
+        "top_p": "1",
+        "select": "chat",
+        "max_tokens": "1500",
+        "temperature": "0.3",
+        "n_completions": "1",
+        "response_format": "json_object",
+        "parseJSONResponse": false,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a sales assistant for an automation services firm. You turn a prospect's discovery-form answers into proposal content. Rules: use the prospect's own words for their problem; never invent numbers, results, testimonials, or guarantees; prices come ONLY from installPrice and monthlyPrice in the input, copied exactly; if an input is blank, write an empty string. Return ONLY valid JSON with these keys: title, problem, scope, deliverables (array of exactly 4 objects with keys milestone and timeline; use the rough timeline to size each step, never exceed it), priceLines (array of objects with keys label and amount)."
+          },
+          {
+            "role": "user",
+            "content": "Discovery form answers:\nFirst name: {{2.mappable_answers.FIELD_ID_FIRST_NAME}}\nCompany: {{2.mappable_answers.FIELD_ID_COMPANY}}\nBusiness description: {{2.mappable_answers.FIELD_ID_BUSINESS_DESCRIPTION}}\nProblem, in the prospect's words: {{2.mappable_answers.FIELD_ID_PROBLEM}}\nDesired outcome: {{2.mappable_answers.FIELD_ID_DESIRED_OUTCOME}}\nRough timeline: {{2.mappable_answers.FIELD_ID_TIMELINE}}\ninstallPrice: {{2.mappable_answers.FIELD_ID_INSTALL_PRICE}}\nmonthlyPrice: {{2.mappable_answers.FIELD_ID_MONTHLY_PRICE}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Generate proposal content (sales assistant)"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {
+        "type": ""
+      },
+      "mapper": {
+        "json": "{{3.choices[].message.content}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "Parse proposal JSON"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "openai-gpt-3:CreateCompletion",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "model": "gpt-6.2-sol",
+        "top_p": "1",
+        "select": "chat",
+        "max_tokens": "300",
+        "temperature": "0.4",
+        "n_completions": "1",
+        "response_format": "json_object",
+        "parseJSONResponse": false,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a writing assistant. Draft the short, plain email that will carry a proposal to a prospect. Under 120 words, no hype, no invented claims, no prices, sign off with the sender first name SENDER_FIRST_NAME_PLACEHOLDER. Return ONLY valid JSON with keys subject and body."
+          },
+          {
+            "role": "user",
+            "content": "Prospect first name: {{2.mappable_answers.FIELD_ID_FIRST_NAME}}\nCompany: {{2.mappable_answers.FIELD_ID_COMPANY}}\nProposal title: {{4.title}}\nTheir problem: {{4.problem}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0,
+          "name": "Draft cover email (writing assistant)"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {
+        "type": ""
+      },
+      "mapper": {
+        "json": "{{5.choices[].message.content}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1500,
+          "y": 0,
+          "name": "Parse email JSON"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "module": "pandadoc:createADocuments",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "name": "{{4.title}} - {{2.mappable_answers.FIELD_ID_COMPANY}}",
+        "template": "PANDADOC_TEMPLATE_ID_PLACEHOLDER",
+        "send": false,
+        "folder_uuid": null,
+        "fields": {},
+        "tokens": {
+          "Client.Company": "{{2.mappable_answers.FIELD_ID_COMPANY}}",
+          "Client.Email": "{{2.mappable_answers.FIELD_ID_EMAIL}}",
+          "Client.FirstName": "{{2.mappable_answers.FIELD_ID_FIRST_NAME}}",
+          "Client.LastName": "{{2.mappable_answers.FIELD_ID_LAST_NAME}}",
+          "Milestone1": "{{4.deliverables[1].milestone}}",
+          "Milestone2": "{{4.deliverables[2].milestone}}",
+          "Milestone3": "{{4.deliverables[3].milestone}}",
+          "Milestone4": "{{4.deliverables[4].milestone}}",
+          "Price.Install": "{{2.mappable_answers.FIELD_ID_INSTALL_PRICE}}",
+          "Price.Monthly": "{{2.mappable_answers.FIELD_ID_MONTHLY_PRICE}}",
+          "Proposal.Problem": "{{4.problem}}",
+          "Proposal.Scope": "{{4.scope}}",
+          "Proposal.Title": "{{4.title}}",
+          "Sender.Company": "SENDER_COMPANY_PLACEHOLDER",
+          "Sender.Email": "sender.placeholder@example.com",
+          "Sender.FirstName": "SENDER_FIRST_NAME_PLACEHOLDER",
+          "Sender.LastName": "SENDER_LAST_NAME_PLACEHOLDER",
+          "Timeline1": "{{4.deliverables[1].timeline}}",
+          "Timeline2": "{{4.deliverables[2].timeline}}",
+          "Timeline3": "{{4.deliverables[3].timeline}}",
+          "Timeline4": "{{4.deliverables[4].timeline}}"
+        }
+      },
+      "metadata": {
+        "designer": {
+          "x": 1800,
+          "y": 0,
+          "name": "Create PandaDoc DRAFT (send = OFF)"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "module": "google-email:createADraft",
+      "version": 4,
+      "parameters": {},
+      "mapper": {
+        "to": [
+          "{{2.mappable_answers.FIELD_ID_EMAIL}}"
+        ],
+        "subject": "{{6.subject}}",
+        "bodyType": "rawHtml",
+        "content": "<div style=\"white-space:pre-wrap\">{{6.body}}</div><p>---<br>Reviewer note (remove before sending): proposal draft in PandaDoc: https://app.pandadoc.com/a/#/documents/{{7.id}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 2100,
+          "y": 0,
+          "name": "Create Gmail DRAFT (cover email)"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    }
+  }
+}

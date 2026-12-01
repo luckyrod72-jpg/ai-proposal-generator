@@ -1,0 +1,14 @@
+{
+  "mappable_answers": {
+    "FIELD_ID_FIRST_NAME": "Tessa",
+    "FIELD_ID_LAST_NAME": "Quillfeather",
+    "FIELD_ID_EMAIL": "tessa@example.com",
+    "FIELD_ID_COMPANY": "Juniper Ridge Mobile Detailing",
+    "FIELD_ID_BUSINESS_DESCRIPTION": "Two-van mobile car detailing business serving a mid-size suburb; owner plus two part-time detailers.",
+    "FIELD_ID_PROBLEM": "Quote requests come in by text, Facebook, and voicemail and I lose track of them. Half the people I quote never hear back from me because I'm out on a \"real\" job.",
+    "FIELD_ID_DESIRED_OUTCOME": "Every quote request answered the same day and followed up until they book or say no.",
+    "FIELD_ID_TIMELINE": "About 3 weeks",
+    "FIELD_ID_INSTALL_PRICE": "1234.56",
+    "FIELD_ID_MONTHLY_PRICE": "123.45"
+  }
+}
