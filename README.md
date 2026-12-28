@@ -28,7 +28,3 @@ Make · Typeform · OpenAI · PandaDoc · Gmail
 ## What a client version looks like
 
 The same system pointed at your discovery form, your proposal template, and your price fields — with your reviewer named as the person who checks every draft before it goes out, and monitoring that flags a failed run or an unreviewed draft instead of letting it sit. The automation drafts; a person owns what the proposal says.
-
----
-
-Implemented from the Maker Zero curriculum by Nick Saraev. Built, tested, and documented by Roderick Adams.
